@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Logo Font Picker</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+</head>
+<body>
+  <header class="header">
+   
+    <div class="header-center">
+      <div class="search-wrapper">
+        <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <title>Search</title>
+          <circle cx="11" cy="11" r="8"></circle>
+          <path d="m21 21-4.35-4.35"></path>
+        </svg>
+        <input type="text" id="fontSearch" class="search-input" placeholder="Search fonts...">
+      </div>
+    </div>
+    <div class="header-controls">
+      <div class="control-group">
+        <label for="logoSize">Logo</label>
+        <input type="range" id="logoSize" min="16" max="80" value="24">
+        <span id="logoSizeValue">24px</span>
+      </div>
+      <div class="control-group">
+        <label for="fontSize">Font</label>
+        <input type="range" id="fontSize" min="14" max="48" value="24">
+        <span id="fontSizeValue">24px</span>
+      </div>
+      <div class="control-group">
+        <label for="fontWeight">Weight</label>
+        <select id="fontWeight">
+          <option value="100">100</option>
+          <option value="200">200</option>
+          <option value="300">300</option>
+          <option value="400" selected>400</option>
+          <option value="500">500</option>
+          <option value="600">600</option>
+          <option value="700">700</option>
+          <option value="800">800</option>
+          <option value="900">900</option>
+        </select>
+      </div>
+      <div class="control-group">
+        <label for="letterSpacing">Spacing</label>
+        <input type="range" id="letterSpacing" min="-2" max="10" value="0">
+        <span id="letterSpacingValue">0px</span>
+      </div>
+      <div class="control-group">
+        <label for="logoGap">Gap</label>
+        <input type="range" id="logoGap" min="4" max="24" value="12">
+        <span id="logoGapValue">12px</span>
+      </div>
+    </div>
+    <div class="header-right">
+      <button type="button" id="bookmarkFilter" class="icon-btn" title="Show bookmarked fonts">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <title>Bookmarks</title>
+          <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+        </svg>
+      </button>
+      <div class="color-picker-wrapper">
+        <label for="bgColor" class="color-label">BG</label>
+        <input type="color" id="bgColor" class="color-picker" value="#ffffff" title="Preview background color">
+      </div>
+      <button type="button" id="themeToggle" class="icon-btn" title="Toggle dark mode">
+        <svg class="sun-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <title>Light mode</title>
+          <circle cx="12" cy="12" r="5"></circle>
+          <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path>
+        </svg>
+        <svg class="moon-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <title>Dark mode</title>
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="main">
+    <section class="upload-section">
+      <div id="uploadZone" class="upload-zone">
+        <input type="file" id="logoInput" accept="image/*" hidden>
+        <div class="upload-placeholder" id="uploadPlaceholder">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <title>Upload logo</title>
+            <path d="M12 5v14M5 12h14"></path>
+          </svg>
+        </div>
+        <div class="upload-preview" id="uploadPreview" hidden>
+          <img id="logoPreview" src="" alt="Logo preview">
+          <button type="button" id="removeLogo" class="remove-btn" title="Remove logo">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <title>Remove</title>
+              <path d="M18 6L6 18M6 6l12 12"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="text-input-wrapper">
+        <input type="text" id="logoText" class="logo-text-input" placeholder="Brand name" value="">
+      </div>
+    </section>
+
+    <section class="fonts-section" id="fontsSection">
+      <div class="fonts-grid" id="fontsGrid">
+        <!-- Font cards will be dynamically inserted here -->
+      </div>
+      <div class="loading" id="loading">
+        <div class="spinner"></div>
+        <span>Loading fonts...</span>
+      </div>
+      <div class="no-results" id="noResults" hidden>
+        <span>No fonts found</span>
+      </div>
+    </section>
+  </main>
+
+  <!-- Focus Modal -->
+  <div class="focus-modal" id="focusModal" hidden>
+    <div class="focus-backdrop" id="focusBackdrop"></div>
+    
+    <button type="button" class="focus-close" id="focusClose" title="Close (Esc)">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <title>Close</title>
+        <path d="M18 6L6 18M6 6l12 12"></path>
+      </svg>
+    </button>
+
+    <button type="button" class="focus-mode-toggle" id="focusModeToggle" title="Toggle hero preview">
+      <svg class="icon-hero" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <title>Hero preview</title>
+        <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+        <line x1="3" y1="9" x2="21" y2="9"></line>
+      </svg>
+      <svg class="icon-logo" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <title>Logo only</title>
+        <rect x="6" y="6" width="12" height="12" rx="2" ry="2"></rect>
+      </svg>
+    </button>
+
+    <button type="button" class="focus-nav focus-prev" id="focusPrev" title="Previous font">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <title>Previous</title>
+        <path d="M15 18l-6-6 6-6"></path>
+      </svg>
+    </button>
+
+    <button type="button" class="focus-nav focus-next" id="focusNext" title="Next font">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <title>Next</title>
+        <path d="M9 18l6-6-6-6"></path>
+      </svg>
+    </button>
+
+    <div class="focus-center">
+      <!-- Logo Only View -->
+      <div class="focus-logo-wrapper" id="focusLogoView">
+        <img id="focusLogo" src="" alt="Logo" class="focus-logo">
+        <span id="focusText" class="focus-text">Brand</span>
+      </div>
+
+      <!-- Hero Simulation View -->
+      <div class="hero-simulation" id="heroSimulation" hidden>
+        <nav class="hero-nav">
+          <div class="hero-nav-logo">
+            <img id="heroLogo" src="" alt="Logo" class="hero-logo-img">
+            <span id="heroLogoText" class="hero-logo-text">Brand</span>
+          </div>
+          <div class="hero-nav-links">
+            <span>Product</span>
+            <span>Features</span>
+            <span>Pricing</span>
+            <span>About</span>
+          </div>
+          <div class="hero-nav-actions">
+            <span class="hero-link">Sign in</span>
+            <span class="hero-btn">Get Started</span>
+          </div>
+        </nav>
+        <div class="hero-content">
+          <div class="hero-badge">Introducing our newest feature</div>
+          <h1 class="hero-headline">Build something<br>amazing today.</h1>
+          <p class="hero-subtext">The modern platform for teams who want to ship faster, collaborate better, and scale with confidence.</p>
+          <div class="hero-buttons">
+            <span class="hero-btn-primary">Start for free</span>
+            <span class="hero-btn-secondary">Book a demo</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="focus-bottom">
+      <div class="focus-controls">
+        <div class="control-group">
+          <label for="focusLogoSize">Logo</label>
+          <input type="range" id="focusLogoSize" min="24" max="160" value="64">
+          <span id="focusLogoSizeValue">64px</span>
+        </div>
+        <div class="control-group">
+          <label for="focusFontSize">Font</label>
+          <input type="range" id="focusFontSize" min="24" max="120" value="48">
+          <span id="focusFontSizeValue">48px</span>
+        </div>
+        <div class="control-group">
+          <label for="focusLetterSpacing">Spacing</label>
+          <input type="range" id="focusLetterSpacing" min="-5" max="20" value="0">
+          <span id="focusLetterSpacingValue">0px</span>
+        </div>
+        <div class="control-group">
+          <label for="focusGap">Gap</label>
+          <input type="range" id="focusGap" min="0" max="40" value="12">
+          <span id="focusGapValue">12px</span>
+        </div>
+      </div>
+      <div class="focus-info">
+        <span id="focusFontName" class="focus-font-name">Font Name</span>
+        <button type="button" id="focusBookmark" class="focus-bookmark" title="Bookmark font">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <title>Bookmark</title>
+            <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
